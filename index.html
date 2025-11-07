@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Time Blocker</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            max-width: 500px;
+            width: 100%;
+        }
+
+        h1 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 30px;
+            font-size: 2em;
+            font-weight: 600;
+        }
+
+        .time-presets {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+            margin-bottom: 30px;
+        }
+
+        .preset-btn {
+            padding: 15px;
+            border: 2px solid #667eea;
+            background: white;
+            color: #667eea;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .preset-btn:hover {
+            background: #667eea;
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.3);
+        }
+
+        .preset-btn.active {
+            background: #667eea;
+            color: white;
+        }
+
+        .timer-display {
+            text-align: center;
+            margin: 40px 0;
+        }
+
+        .time {
+            font-size: 72px;
+            font-weight: 700;
+            color: #333;
+            letter-spacing: 2px;
+            margin-bottom: 10px;
+        }
+
+        .time-label {
+            font-size: 14px;
+            color: #666;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .progress-container {
+            width: 100%;
+            height: 8px;
+            background: #e0e0e0;
+            border-radius: 10px;
+            overflow: hidden;
+            margin-bottom: 30px;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+            width: 0%;
+            transition: width 0.3s ease;
+            border-radius: 10px;
+        }
+
+        .controls {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+        }
+
+        .control-btn {
+            padding: 15px 30px;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .start-btn {
+            background: #4caf50;
+            color: white;
+            flex: 1;
+        }
+
+        .start-btn:hover {
+            background: #45a049;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(76, 175, 80, 0.3);
+        }
+
+        .pause-btn {
+            background: #ff9800;
+            color: white;
+            flex: 1;
+        }
+
+        .pause-btn:hover {
+            background: #e68900;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(255, 152, 0, 0.3);
+        }
+
+        .stop-btn {
+            background: #f44336;
+            color: white;
+            flex: 1;
+        }
+
+        .stop-btn:hover {
+            background: #da190b;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(244, 67, 54, 0.3);
+        }
+
+        .reset-btn {
+            background: #2196F3;
+            color: white;
+            flex: 1;
+        }
+
+        .reset-btn:hover {
+            background: #0b7dda;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(33, 150, 243, 0.3);
+        }
+
+        .control-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .control-btn:disabled:hover {
+            transform: none;
+            box-shadow: none;
+        }
+
+        @keyframes pulse {
+            0%, 100% {
+                opacity: 1;
+            }
+            50% {
+                opacity: 0.6;
+            }
+        }
+
+        .timer-display.running .time {
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        @media (max-width: 600px) {
+            .time-presets {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .time {
+                font-size: 56px;
+            }
+
+            .container {
+                padding: 30px 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Time Blocker</h1>
+
+        <div class="time-presets">
+            <button class="preset-btn" data-minutes="15">15m</button>
+            <button class="preset-btn" data-minutes="25">25m</button>
+            <button class="preset-btn" data-minutes="45">45m</button>
+            <button class="preset-btn" data-minutes="60">60m</button>
+        </div>
+
+        <div class="timer-display">
+            <div class="time">00:00</div>
+            <div class="time-label">Minutes : Seconds</div>
+        </div>
+
+        <div class="progress-container">
+            <div class="progress-bar"></div>
+        </div>
+
+        <div class="controls">
+            <button class="control-btn start-btn" id="startBtn">Start</button>
+            <button class="control-btn pause-btn" id="pauseBtn" disabled>Pause</button>
+            <button class="control-btn stop-btn" id="stopBtn" disabled>Stop</button>
+            <button class="control-btn reset-btn" id="resetBtn" disabled>Reset</button>
+        </div>
+    </div>
+
+    <script>
+        let totalSeconds = 0;
+        let remainingSeconds = 0;
+        let timerInterval = null;
+        let isRunning = false;
+        let isPaused = false;
+
+        const timeDisplay = document.querySelector('.time');
+        const timerDisplayEl = document.querySelector('.timer-display');
+        const progressBar = document.querySelector('.progress-bar');
+        const startBtn = document.getElementById('startBtn');
+        const pauseBtn = document.getElementById('pauseBtn');
+        const stopBtn = document.getElementById('stopBtn');
+        const resetBtn = document.getElementById('resetBtn');
+        const presetBtns = document.querySelectorAll('.preset-btn');
+
+        // Format time as MM:SS
+        function formatTime(seconds) {
+            const mins = Math.floor(seconds / 60);
+            const secs = seconds % 60;
+            return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+        }
+
+        // Update progress bar
+        function updateProgress() {
+            const progress = ((totalSeconds - remainingSeconds) / totalSeconds) * 100;
+            progressBar.style.width = `${progress}%`;
+        }
+
+        // Update timer display
+        function updateDisplay() {
+            timeDisplay.textContent = formatTime(remainingSeconds);
+            updateProgress();
+        }
+
+        // Timer tick
+        function tick() {
+            if (remainingSeconds > 0) {
+                remainingSeconds--;
+                updateDisplay();
+            } else {
+                stopTimer();
+                playCompletionSound();
+                alert('Time block completed!');
+            }
+        }
+
+        // Play completion sound (using Web Audio API for a simple beep)
+        function playCompletionSound() {
+            const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+            const oscillator = audioContext.createOscillator();
+            const gainNode = audioContext.createGain();
+
+            oscillator.connect(gainNode);
+            gainNode.connect(audioContext.destination);
+
+            oscillator.frequency.value = 800;
+            oscillator.type = 'sine';
+
+            gainNode.gain.setValueAtTime(0.3, audioContext.currentTime);
+            gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.5);
+
+            oscillator.start(audioContext.currentTime);
+            oscillator.stop(audioContext.currentTime + 0.5);
+        }
+
+        // Start timer
+        function startTimer() {
+            if (remainingSeconds === 0) return;
+
+            isRunning = true;
+            isPaused = false;
+            timerDisplayEl.classList.add('running');
+
+            timerInterval = setInterval(tick, 1000);
+
+            startBtn.disabled = true;
+            pauseBtn.disabled = false;
+            stopBtn.disabled = false;
+            resetBtn.disabled = false;
+            presetBtns.forEach(btn => btn.disabled = true);
+        }
+
+        // Pause timer
+        function pauseTimer() {
+            if (!isRunning) return;
+
+            clearInterval(timerInterval);
+            isRunning = false;
+            isPaused = true;
+            timerDisplayEl.classList.remove('running');
+
+            startBtn.disabled = false;
+            startBtn.textContent = 'Resume';
+            pauseBtn.disabled = true;
+            resetBtn.disabled = false;
+        }
+
+        // Stop timer
+        function stopTimer() {
+            clearInterval(timerInterval);
+            isRunning = false;
+            isPaused = false;
+            remainingSeconds = 0;
+            timerDisplayEl.classList.remove('running');
+
+            updateDisplay();
+
+            startBtn.disabled = true;
+            startBtn.textContent = 'Start';
+            pauseBtn.disabled = true;
+            stopBtn.disabled = true;
+            resetBtn.disabled = true;
+            presetBtns.forEach(btn => btn.disabled = false);
+            presetBtns.forEach(btn => btn.classList.remove('active'));
+        }
+
+        // Reset timer
+        function resetTimer() {
+            clearInterval(timerInterval);
+            isRunning = false;
+            isPaused = false;
+            remainingSeconds = totalSeconds;
+            timerDisplayEl.classList.remove('running');
+
+            updateDisplay();
+
+            startBtn.disabled = false;
+            startBtn.textContent = 'Start';
+            pauseBtn.disabled = true;
+            stopBtn.disabled = true;
+            resetBtn.disabled = true;
+        }
+
+        // Set time from preset
+        function setTime(minutes) {
+            if (isRunning) return;
+
+            totalSeconds = minutes * 60;
+            remainingSeconds = totalSeconds;
+
+            updateDisplay();
+
+            startBtn.disabled = false;
+            startBtn.textContent = 'Start';
+            pauseBtn.disabled = true;
+            stopBtn.disabled = true;
+            resetBtn.disabled = true;
+
+            // Update active state
+            presetBtns.forEach(btn => {
+                if (parseInt(btn.dataset.minutes) === minutes) {
+                    btn.classList.add('active');
+                } else {
+                    btn.classList.remove('active');
+                }
+            });
+        }
+
+        // Event listeners
+        presetBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                const minutes = parseInt(btn.dataset.minutes);
+                setTime(minutes);
+            });
+        });
+
+        startBtn.addEventListener('click', startTimer);
+        pauseBtn.addEventListener('click', pauseTimer);
+        stopBtn.addEventListener('click', stopTimer);
+        resetBtn.addEventListener('click', resetTimer);
+
+        // Initialize display
+        updateDisplay();
+    </script>
+</body>
+</html>
